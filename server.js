@@ -1,58 +1,24 @@
-const express = require("express");
-const path = require("path");
-
-const app = express();
-const PORT = process.env.PORT || 8080;
-
-app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
-
-const events = [
-  {
-    id: "casamento-juliana-marcos",
-    title: "Casamento Juliana & Marcos",
-    category: "CASAMENTO",
-    date: "20 DE DEZEMBRO, 2026",
-    location: "São Luís • MA",
-    description: "Um dia inesquecível, registrado em cada detalhe.",
-    cover: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85",
-    photos: 128,
-    price: 5
-  },
-  {
-    id: "formatura-2026",
-    title: "Formatura 2026",
-    category: "FORMATURA",
-    date: "18 DE DEZEMBRO, 2026",
-    location: "São Luís • MA",
-    description: "Conquistas que merecem ser lembradas para sempre.",
-    cover: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=85",
-    photos: 96,
-    price: 5
-  },
-  {
-    id: "aniversario-sofia",
-    title: "15 anos da Sofia",
-    category: "ANIVERSÁRIO",
-    date: "12 DE DEZEMBRO, 2026",
-    location: "São Luís • MA",
-    description: "Uma noite de alegria, família e celebração.",
-    cover: "https://images.unsplash.com/photo-1530103862676-de8c9deople?auto=format&fit=crop&w=1200&q=85",
-    photos: 74,
-    price: 5
-  }
-];
-
-app.get("/api/health", (_req, res) => res.json({ status: "ok", app: "Erick Eventos" }));
-app.get("/api/events", (_req, res) => res.json(events));
-app.get("/api/events/:id", (req, res) => {
-  const event = events.find(item => item.id === req.params.id);
-  if (!event) return res.status(404).json({ error: "Evento não encontrado" });
-  res.json(event);
-});
-
-app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Erick Eventos rodando na porta ${PORT}`);
-});
+const express=require("express"),path=require("path"),fs=require("fs"),crypto=require("crypto"),multer=require("multer"),sharp=require("sharp"),session=require("express-session");
+const app=express(),PORT=process.env.PORT||8080,DATA=process.env.DATA_DIR||"/data",ORIGINALS=path.join(DATA,"originals"),PREVIEWS=path.join(DATA,"previews"),CATALOG=path.join(DATA,"catalog.json");
+for(const dir of [DATA,ORIGINALS,PREVIEWS])fs.mkdirSync(dir,{recursive:true});
+app.use(express.json({limit:"1mb"}));
+app.use(session({name:"erick.sid",secret:process.env.SESSION_SECRET||"configure-SESSION_SECRET-no-railway",resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:"lax",secure:"auto",maxAge:8*60*60*1000}}));
+app.use("/previews",express.static(PREVIEWS,{maxAge:"1h"}));app.use(express.static(path.join(__dirname,"public")));
+function readCatalog(){try{return JSON.parse(fs.readFileSync(CATALOG,"utf8"))}catch{return[]}}
+function saveCatalog(items){const tmp=CATALOG+".tmp";fs.writeFileSync(tmp,JSON.stringify(items,null,2));fs.renameSync(tmp,CATALOG)}
+function slugify(v){return v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55)}
+function requireAdmin(req,res,next){if(req.session?.admin===true)return next();res.status(401).json({error:"Faça login para continuar."})}
+const upload=multer({storage:multer.memoryStorage(),limits:{files:30,fileSize:15*1024*1024},fileFilter:(_r,f,cb)=>["image/jpeg","image/png","image/webp"].includes(f.mimetype)?cb(null,true):cb(new Error("Envie imagens JPG, PNG ou WEBP."))});
+app.get("/api/health",(_q,r)=>r.json({status:"ok",app:"Erick Eventos"}));
+app.get("/api/events",(_q,r)=>r.json(readCatalog().filter(e=>e.published)));
+app.get("/api/events/:slug",(q,r)=>{const e=readCatalog().find(x=>x.slug===q.params.slug&&x.published);if(!e)return r.status(404).json({error:"Álbum não encontrado."});r.json(e)});
+app.post("/api/admin/login",(q,r)=>{const pass=process.env.ADMIN_PASSWORD;if(!pass)return r.status(503).json({error:"A senha administrativa ainda não foi configurada na hospedagem."});const a=Buffer.from(String(q.body.password||"")),b=Buffer.from(pass);if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return r.status(401).json({error:"Senha incorreta."});q.session.admin=true;r.json({ok:true})});
+app.post("/api/admin/logout",(q,r)=>q.session.destroy(()=>r.json({ok:true})));
+app.get("/api/admin/me",(q,r)=>r.json({authenticated:!!q.session?.admin,passwordConfigured:!!process.env.ADMIN_PASSWORD}));
+app.post("/api/admin/events",requireAdmin,(q,r)=>{const title=String(q.body.title||"").trim().slice(0,100);if(!title)return r.status(400).json({error:"Informe o nome do evento."});const items=readCatalog(),base=slugify(title)||"album";let slug=base,n=2;while(items.some(e=>e.slug===slug))slug=base+"-"+n++;const e={id:crypto.randomUUID(),slug,title,category:String(q.body.category||"EVENTO").slice(0,30).toUpperCase(),date:String(q.body.date||"").trim().slice(0,40),location:String(q.body.location||"").trim().slice(0,100),description:String(q.body.description||"").trim().slice(0,300),cover:"",photos:[],published:true,createdAt:new Date().toISOString()};items.unshift(e);saveCatalog(items);r.status(201).json(e)});
+app.post("/api/admin/events/:id/photos",requireAdmin,upload.array("photos",30),async(q,r)=>{const items=readCatalog(),e=items.find(x=>x.id===q.params.id);if(!e)return r.status(404).json({error:"Álbum não encontrado."});if(!q.files?.length)return r.status(400).json({error:"Selecione pelo menos uma foto."});try{const created=[];for(const f of q.files){const id=crypto.randomUUID(),originalName=id+".jpg",previewName=id+".webp",watermark=Buffer.from('<svg width="900" height="180"><text x="50%" y="55%" text-anchor="middle" font-family="Arial" font-size="64" font-weight="bold" fill="white" fill-opacity=".62">ERICK EVENTOS</text></svg>');await sharp(f.buffer).rotate().jpeg({quality:94}).toFile(path.join(ORIGINALS,originalName));await sharp(f.buffer).rotate().resize({width:1400,withoutEnlargement:true}).composite([{input:watermark,gravity:"center"}]).webp({quality:78}).toFile(path.join(PREVIEWS,previewName));const photo={id,preview:"/previews/"+previewName,originalKey:originalName,name:f.originalname.slice(0,140)};e.photos.push(photo);created.push({id,preview:photo.preview});if(!e.cover)e.cover=photo.preview}e.photoCount=e.photos.length;saveCatalog(items);r.status(201).json({uploaded:created.length,photos:created})}catch(err){console.error(err);r.status(500).json({error:"Não foi possível processar todas as imagens."})}});
+app.get("/api/admin/events",requireAdmin,(_q,r)=>r.json(readCatalog()));
+app.use((err,_q,r,_n)=>{if(err instanceof multer.MulterError)return r.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Cada foto pode ter no máximo 15 MB.":"Limite de envio excedido (até 30 fotos por vez)."});if(err)return r.status(400).json({error:err.message||"Erro ao enviar arquivos."});r.status(500).json({error:"Erro interno."})});
+app.get("/admin",(q,r)=>r.sendFile(path.join(__dirname,"public","admin.html")));
+app.get("*",(_q,r)=>r.sendFile(path.join(__dirname,"public","index.html")));
+app.listen(PORT,"0.0.0.0",()=>console.log("Erick Eventos rodando na porta "+PORT));
