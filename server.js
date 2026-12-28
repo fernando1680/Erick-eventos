@@ -18,6 +18,28 @@ app.get("/api/admin/me",(q,r)=>r.json({authenticated:!!q.session?.admin,password
 app.post("/api/admin/events",requireAdmin,(q,r)=>{const title=String(q.body.title||"").trim().slice(0,100);if(!title)return r.status(400).json({error:"Informe o nome do evento."});const items=readCatalog(),base=slugify(title)||"album";let slug=base,n=2;while(items.some(e=>e.slug===slug))slug=base+"-"+n++;const e={id:crypto.randomUUID(),slug,title,category:String(q.body.category||"EVENTO").slice(0,30).toUpperCase(),date:String(q.body.date||"").trim().slice(0,40),location:String(q.body.location||"").trim().slice(0,100),description:String(q.body.description||"").trim().slice(0,300),cover:"",photos:[],published:true,createdAt:new Date().toISOString()};items.unshift(e);saveCatalog(items);r.status(201).json(e)});
 app.post("/api/admin/events/:id/photos",requireAdmin,upload.array("photos",30),async(q,r)=>{const items=readCatalog(),e=items.find(x=>x.id===q.params.id);if(!e)return r.status(404).json({error:"Álbum não encontrado."});if(!q.files?.length)return r.status(400).json({error:"Selecione pelo menos uma foto."});try{const created=[];for(const f of q.files){const id=crypto.randomUUID(),originalName=id+".jpg",previewName=id+".webp",watermark=Buffer.from('<svg width="900" height="180"><text x="50%" y="55%" text-anchor="middle" font-family="Arial" font-size="64" font-weight="bold" fill="white" fill-opacity=".62">ERICK EVENTOS</text></svg>');await sharp(f.buffer).rotate().jpeg({quality:94}).toFile(path.join(ORIGINALS,originalName));await sharp(f.buffer).rotate().resize({width:1400,withoutEnlargement:true}).composite([{input:watermark,gravity:"center"}]).webp({quality:78}).toFile(path.join(PREVIEWS,previewName));const photo={id,preview:"/previews/"+previewName,originalKey:originalName,name:f.originalname.slice(0,140)};e.photos.push(photo);created.push({id,preview:photo.preview});if(!e.cover)e.cover=photo.preview}e.photoCount=e.photos.length;saveCatalog(items);r.status(201).json({uploaded:created.length,photos:created})}catch(err){console.error(err);r.status(500).json({error:"Não foi possível processar todas as imagens."})}});
 app.get("/api/admin/events",requireAdmin,(_q,r)=>r.json(readCatalog()));
+
+function removeStoredPhoto(photo){
+ const files=[[ORIGINALS,photo.originalKey],[PREVIEWS,path.basename(photo.preview||"")]];
+ for(const [dir,key] of files){if(!key)continue;const target=path.join(dir,path.basename(key));try{fs.unlinkSync(target)}catch(err){if(err.code!=="ENOENT")throw err}}
+}
+app.delete("/api/admin/events/:id/photos/:photoId",requireAdmin,(q,r)=>{
+ const items=readCatalog(),event=items.find(e=>e.id===q.params.id);
+ if(!event)return r.status(404).json({error:"Álbum não encontrado."});
+ const index=event.photos.findIndex(p=>p.id===q.params.photoId);
+ if(index<0)return r.status(404).json({error:"Fotografia não encontrada."});
+ const [photo]=event.photos.splice(index,1);
+ try{removeStoredPhoto(photo)}catch(err){console.error(err);return r.status(500).json({error:"Não foi possível remover os arquivos da fotografia."})}
+ event.photoCount=event.photos.length;event.cover=event.photos[0]?.preview||"";saveCatalog(items);r.json({ok:true,remaining:event.photos.length});
+});
+app.delete("/api/admin/events/:id",requireAdmin,(q,r)=>{
+ const items=readCatalog(),index=items.findIndex(e=>e.id===q.params.id);
+ if(index<0)return r.status(404).json({error:"Álbum não encontrado."});
+ const [event]=items.splice(index,1);
+ try{for(const photo of event.photos)removeStoredPhoto(photo)}catch(err){console.error(err);return r.status(500).json({error:"Não foi possível remover todos os arquivos do álbum."})}
+ saveCatalog(items);r.json({ok:true});
+});
+
 app.use((err,_q,r,_n)=>{if(err instanceof multer.MulterError)return r.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Cada foto pode ter no máximo 15 MB.":"Limite de envio excedido (até 30 fotos por vez)."});if(err)return r.status(400).json({error:err.message||"Erro ao enviar arquivos."});r.status(500).json({error:"Erro interno."})});
 app.get("/admin",(q,r)=>r.sendFile(path.join(__dirname,"public","admin.html")));
 app.get("/galeria/:slug",(_q,r)=>r.sendFile(path.join(__dirname,"public","gallery.html")));
