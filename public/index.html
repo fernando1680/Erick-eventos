@@ -30,12 +30,29 @@
     .notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#252b36;color:#fff;padding:12px 18px;border:1px solid #414958;border-radius:4px;font-size:13px;display:none;z-index:5;max-width:90%;text-align:center}
     @media(max-width:760px){.navlinks a:not(.nav-cta){display:none}.hero{min-height:520px}.hero:after{right:-25%;width:75%;opacity:.5}.hero-inner{padding:65px 0}.events,.steps{grid-template-columns:1fr}.cover{height:230px}.section{padding:60px 0}.section-head{display:block}.foot{display:block}.foot span{display:block;margin-top:8px}}
   </style>
-</head>
+<style>
+#galeria .section-head{align-items:center;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:10px;width:min(100%,340px);background:#11151d;border:1px solid #303847;border-radius:8px;padding:0 14px;transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px #d8b87820}
+.search-box input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:14px 0;font:inherit}
+.search-box span{color:var(--gold)}
+.events{align-items:stretch}.event{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease,border-color .25s,box-shadow .25s;transition-delay:var(--delay,0ms)}
+.event.visible{opacity:1;transform:translateY(0)}.event:hover{box-shadow:0 18px 45px #0005}
+.event-link{display:block;height:100%}.cover{background-size:cover;background-position:center;transition:background-size .3s}.cover-count{position:absolute;z-index:1;right:14px;bottom:14px;background:#090b10d9;color:white;padding:7px 10px;border-radius:3px;font-size:11px}
+.event-info p{min-height:38px;line-height:1.5}.event-meta span:last-child{color:var(--gold)}
+.empty-state{grid-column:1/-1;text-align:center;padding:42px 20px;border:1px dashed #343b49;border-radius:9px;color:var(--muted)}
+.empty-state>span{font-size:28px;color:var(--gold)}.empty-state h3{color:var(--text);font-family:"Playfair Display",serif;font-size:24px;margin:10px 0}
+.loading{grid-column:1/-1;color:var(--muted);display:flex;align-items:center;gap:12px;padding:28px 0}
+.loader{width:18px;height:18px;border:2px solid #ffffff30;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){#galeria .section-head{display:grid}.search-box{width:100%;margin-top:20px}.events{gap:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.event{opacity:1;transform:none}}
+</style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="brand-mark">E</span><span>ERICK EVENTOS</span></a><nav class="navlinks"><a href="#galeria">Galerias</a><a href="#como-funciona">Como funciona</a><a class="nav-cta" href="#galeria">Encontrar minhas fotos</a></nav></div></header>
 <main>
   <section class="hero"><div class="wrap"><div class="hero-inner"><div class="eyebrow">Fotografia • Memórias • Emoção</div><h1>Momentos únicos.<br><span style="color:var(--gold)">Para sempre.</span></h1><p>Seu evento merece ser lembrado em cada detalhe. Encontre suas fotos, escolha seus melhores momentos e receba suas imagens em alta qualidade.</p><a class="btn" href="#galeria">Explorar galerias&nbsp; ↗</a></div></div></section>
-  <section class="section" id="galeria"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Galerias recentes</div><h2>Encontre seu evento</h2><p>Escolha uma galeria para visualizar os registros.</p></div></div><div class="events" id="events"><p style="color:var(--muted)">Carregando galerias...</p></div></div></section>
+  <section class="section" id="galeria"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Galerias recentes</div><h2>Encontre seu evento</h2><p>Escolha uma galeria para visualizar os registros.</p></div><label class="search-box"><span>⌕</span><input id="eventSearch" type="search" placeholder="Buscar por evento ou local..." aria-label="Buscar galerias"></label></div><div class="events" id="events"><p style="color:var(--muted)">Carregando galerias...</p></div></div></section>
   <section class="section how" id="como-funciona"><div class="wrap"><div class="eyebrow">Simples e seguro</div><h2>Como funciona</h2><div class="steps"><article class="step"><div class="num">01</div><h3>Encontre o evento</h3><p>Acesse a galeria do seu evento e confira as prévias das fotografias.</p></article><article class="step"><div class="num">02</div><h3>Escolha suas fotos</h3><p>Selecione os registros que deseja guardar e veja o valor antes de continuar.</p></article><article class="step"><div class="num">03</div><h3>Receba em alta qualidade</h3><p>Após a confirmação do pagamento, suas fotos originais ficam disponíveis para entrega.</p></article></div></div></section>
 </main>
 <footer><div class="wrap foot"><strong style="color:#e9e9e9">ERICK EVENTOS</strong><span>© 2026 Erick Eventos. Todos os direitos reservados.</span><span>Fotografia feita para eternizar.</span></div></footer>
@@ -43,15 +60,49 @@
 <script>
 const eventsEl=document.getElementById("events");
 const notice=document.getElementById("notice");
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showNotice(message){notice.textContent=message;notice.style.display="block";setTimeout(()=>notice.style.display="none",4200)}
 function renderEvents(items){
-  if(!items.length){eventsEl.innerHTML='<p style="color:var(--muted)">Nenhum álbum publicado no momento. Volte em breve!</p>';return}
-  eventsEl.innerHTML=items.map(event=>`
-    <article class="event">
-      <div class="cover" style="background-image:url('${event.cover || ""}')"><span class="tag">${event.category}</span></div>
-      <div class="event-info"><h3>${event.title}</h3><p>${event.description || "Confira os registros deste evento."}</p>
-        <div class="event-meta"><span>⌖ ${event.location || "Local não informado"}</span><span>${event.photos.length} fotos</span></div>
-        <a class="btn" style="width:100%;margin-top:18px" href="/galeria/${encodeURIComponent(event.slug)}">Ver álbum&nbsp; ↗</a>
-      </div>
+  if(!items.length){eventsEl.innerHTML='<div class="empty-state"><span>✦</span><h3>Nenhum álbum publicado ainda</h3><p>As próximas memórias estarão aqui. Volte em breve!</p></div>';return}
+  eventsEl.innerHTML=items.map((event,i)=>`
+    <article class="event reveal" style="--delay:${Math.min(i,8)*65}ms">
+      <a class="event-link" href="/galeria/${encodeURIComponent(event.slug)}" aria-label="Abrir álbum ${safe(event.title)}">
+        <div class="cover" style="background-image:url('${safe(event.cover || "")}')">
+          <span class="tag">${safe(event.category || "EVENTO")}</span>
+          <span class="cover-count">${event.photos.length} ${event.photos.length===1?"foto":"fotos"}</span>
+        </div>
+        <div class="event-info"><h3>${safe(event.title)}</h3><p>${safe(event.description || "Confira os registros deste evento.")}</p>
+          <div class="event-meta"><span>⌖ ${safe(event.location || "Local não informado")}</span><span>Ver álbum ↗</span></div>
+        </div>
+      </a>
     </article>`).join("");
-}>
+  observeReveals();
+}
+let allEvents=[];
+function filterEvents(){
+ const q=(document.getElementById("eventSearch")?.value||"").trim().toLocaleLowerCase("pt-BR");
+ renderEvents(allEvents.filter(e=>[e.title,e.category,e.location,e.date].join(" ").toLocaleLowerCase("pt-BR").includes(q)));
+}
+function observeReveals(){
+ const nodes=document.querySelectorAll(".reveal:not(.visible)");
+ if(!("IntersectionObserver" in window)){nodes.forEach(n=>n.classList.add("visible"));return}
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.08});
+ nodes.forEach(n=>observer.observe(n));
+}
+async function loadEvents(){
+ eventsEl.innerHTML='<div class="loading"><span class="loader"></span>Buscando galerias...</div>';
+ try{
+  const response=await fetch("/api/events",{headers:{"Accept":"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Não foi possível carregar as galerias.");
+  allEvents=await response.json();
+  renderEvents(allEvents);
+ }catch(error){
+  eventsEl.innerHTML='<div class="empty-state"><h3>Não foi possível carregar os álbuns</h3><p>Verifique sua conexão e tente novamente.</p><button class="btn" onclick="loadEvents()">Tentar novamente</button></div>';
+ }
+}
+document.getElementById("eventSearch")?.addEventListener("input",filterEvents);
+loadEvents();
+observeReveals();
+</script>
+</body>
+</html>
