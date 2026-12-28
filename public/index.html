@@ -45,17 +45,13 @@ const eventsEl=document.getElementById("events");
 const notice=document.getElementById("notice");
 function showNotice(message){notice.textContent=message;notice.style.display="block";setTimeout(()=>notice.style.display="none",4200)}
 function renderEvents(items){
-  if(!items.length){eventsEl.innerHTML='<p style="color:var(--muted)">Nenhum evento publicado no momento.</p>';return}
+  if(!items.length){eventsEl.innerHTML='<p style="color:var(--muted)">Nenhum álbum publicado no momento. Volte em breve!</p>';return}
   eventsEl.innerHTML=items.map(event=>`
     <article class="event">
-      <div class="cover" style="background-image:url('${event.cover}')"><span class="tag">${event.category}</span></div>
-      <div class="event-info"><h3>${event.title}</h3><p>${event.description}</p>
-        <div class="event-meta"><span>⌖ ${event.location}</span><span>${event.photos} fotos</span></div>
-        <button class="btn" style="width:100%;margin-top:18px" onclick="showNotice('Esta galeria é uma demonstração. A área de seleção e compra será ativada na próxima etapa.')">Ver galeria&nbsp; ↗</button>
+      <div class="cover" style="background-image:url('${event.cover || ""}')"><span class="tag">${event.category}</span></div>
+      <div class="event-info"><h3>${event.title}</h3><p>${event.description || "Confira os registros deste evento."}</p>
+        <div class="event-meta"><span>⌖ ${event.location || "Local não informado"}</span><span>${event.photos.length} fotos</span></div>
+        <a class="btn" style="width:100%;margin-top:18px" href="/galeria/${encodeURIComponent(event.slug)}">Ver álbum&nbsp; ↗</a>
       </div>
     </article>`).join("");
-}
-fetch("/api/events").then(response=>{if(!response.ok)throw new Error("Falha ao carregar");return response.json()}).then(renderEvents).catch(()=>{eventsEl.innerHTML='<p style="color:var(--muted)">Não foi possível carregar as galerias agora.</p>'});
-</script>
-</body>
-</html>
+}>
