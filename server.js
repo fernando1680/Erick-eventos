@@ -16,7 +16,34 @@ app.post("/api/admin/login",(q,r)=>{const pass=process.env.ADMIN_PASSWORD;if(!pa
 app.post("/api/admin/logout",(q,r)=>q.session.destroy(()=>r.json({ok:true})));
 app.get("/api/admin/me",(q,r)=>r.json({authenticated:!!q.session?.admin,passwordConfigured:!!process.env.ADMIN_PASSWORD}));
 app.post("/api/admin/events",requireAdmin,(q,r)=>{const title=String(q.body.title||"").trim().slice(0,100);if(!title)return r.status(400).json({error:"Informe o nome do evento."});const items=readCatalog(),base=slugify(title)||"album";let slug=base,n=2;while(items.some(e=>e.slug===slug))slug=base+"-"+n++;const e={id:crypto.randomUUID(),slug,title,category:String(q.body.category||"EVENTO").slice(0,30).toUpperCase(),date:String(q.body.date||"").trim().slice(0,40),location:String(q.body.location||"").trim().slice(0,100),description:String(q.body.description||"").trim().slice(0,300),cover:"",photos:[],published:true,createdAt:new Date().toISOString()};items.unshift(e);saveCatalog(items);r.status(201).json(e)});
-app.post("/api/admin/events/:id/photos",requireAdmin,upload.array("photos",30),async(q,r)=>{const items=readCatalog(),e=items.find(x=>x.id===q.params.id);if(!e)return r.status(404).json({error:"Álbum não encontrado."});if(!q.files?.length)return r.status(400).json({error:"Selecione pelo menos uma foto."});try{const created=[];for(const f of q.files){const id=crypto.randomUUID(),originalName=id+".jpg",previewName=id+".webp",watermark=Buffer.from('<svg width="900" height="180"><text x="50%" y="55%" text-anchor="middle" font-family="Arial" font-size="64" font-weight="bold" fill="white" fill-opacity=".62">ERICK EVENTOS</text></svg>');await sharp(f.buffer).rotate().jpeg({quality:94}).toFile(path.join(ORIGINALS,originalName));const previewMark=Buffer.from('<svg width="600" height="400"><g transform="rotate(-24 300 200)" fill="white" fill-opacity=".48" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle"><text x="300" y="150">ERICK EVENTOS</text><text x="300" y="250">ERICK EVENTOS</text></g></svg>');await sharp(f.buffer).rotate().resize({width:600,height:450,fit:"inside",withoutEnlargement:true}).composite([{input:previewMark,gravity:"center"}]).webp({quality:52,effort:4}).toFile(path.join(PREVIEWS,previewName));const photo={id,preview:"/previews/"+previewName,originalKey:originalName,name:f.originalname.slice(0,140)};e.photos.push(photo);created.push({id,preview:photo.preview});if(!e.cover)e.cover=photo.preview}e.photoCount=e.photos.length;saveCatalog(items);r.status(201).json({uploaded:created.length,photos:created})}catch(err){console.error(err);r.status(500).json({error:"Não foi possível processar todas as imagens."})}});
+app.post("/api/admin/events/:id/photos",requireAdmin,upload.array("photos",30),async(q,r)=>{
+ const items=readCatalog(),event=items.find(x=>x.id===q.params.id);
+ if(!event)return r.status(404).json({error:"Álbum não encontrado."});
+ if(!q.files?.length)return r.status(400).json({error:"Selecione pelo menos uma foto."});
+ const created=[],failed=[];
+ for(const file of q.files){
+  const id=crypto.randomUUID(),originalName=id+".jpg",previewName=id+".webp";
+  const originalPath=path.join(ORIGINALS,originalName),previewPath=path.join(PREVIEWS,previewName);
+  try{
+   const resized=await sharp(file.buffer,{failOn:"error"}).rotate().resize({width:600,height:450,fit:"inside",withoutEnlargement:true}).webp({quality:52,effort:4}).toBuffer();
+   const meta=await sharp(resized).metadata();
+   if(!meta.width||!meta.height)throw new Error("Não foi possível identificar as dimensões da imagem.");
+   const watermark=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${meta.width}" height="${meta.height}" viewBox="0 0 ${meta.width} ${meta.height}"><g transform="rotate(-24 ${meta.width/2} ${meta.height/2})" fill="white" fill-opacity=".5" font-family="Arial,sans-serif" font-size="${Math.max(18,Math.round(meta.width/18))}" font-weight="bold" text-anchor="middle"><text x="${meta.width/2}" y="${meta.height*.38}">ERICK EVENTOS</text><text x="${meta.width/2}" y="${meta.height*.72}">ERICK EVENTOS</text></g></svg>`);
+   await sharp(resized).composite([{input:watermark}]).webp({quality:54,effort:4}).toFile(previewPath);
+   await sharp(file.buffer,{failOn:"error"}).rotate().jpeg({quality:94}).toFile(originalPath);
+   const photo={id,preview:"/previews/"+previewName,originalKey:originalName,name:String(file.originalname||"fotografia").slice(0,140)};
+   event.photos.push(photo);created.push({id,preview:photo.preview,name:photo.name});if(!event.cover)event.cover=photo.preview;
+  }catch(err){
+   console.error("Falha ao processar imagem",file.originalname,err);
+   for(const target of [originalPath,previewPath])try{fs.unlinkSync(target)}catch(_){}
+   failed.push({name:String(file.originalname||"fotografia").slice(0,100),error:"Formato inválido ou imagem danificada."});
+  }
+ }
+ event.photoCount=event.photos.length;
+ if(created.length)saveCatalog(items);
+ if(!created.length)return r.status(422).json({error:"Nenhuma foto foi processada. Verifique se os arquivos são imagens válidas.",failed});
+ r.status(201).json({uploaded:created.length,photos:created,failed});
+});
 app.get("/api/admin/events",requireAdmin,(_q,r)=>r.json(readCatalog()));
 
 function removeStoredPhoto(photo){
