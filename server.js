@@ -10,8 +10,8 @@ function slugify(v){return v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 function requireAdmin(req,res,next){if(req.session?.admin===true)return next();res.status(401).json({error:"Faça login para continuar."})}
 const upload=multer({storage:multer.memoryStorage(),limits:{files:30,fileSize:15*1024*1024},fileFilter:(_r,f,cb)=>["image/jpeg","image/png","image/webp"].includes(f.mimetype)?cb(null,true):cb(new Error("Envie imagens JPG, PNG ou WEBP."))});
 app.get("/api/health",(_q,r)=>r.json({status:"ok",app:"Erick Eventos"}));
-app.get("/api/events",(_q,r)=>r.json(readCatalog().filter(e=>e.published)));
-app.get("/api/events/:slug",(q,r)=>{const e=readCatalog().find(x=>x.slug===q.params.slug&&x.published);if(!e)return r.status(404).json({error:"Álbum não encontrado."});r.json(e)});
+app.get("/api/events",(_q,r)=>r.json(readCatalog().filter(e=>e.published).map(({photos,...e})=>({...e,photos:photos.map(({id,preview,name})=>({id,preview,name}))}))));
+app.get("/api/events/:slug",(q,r)=>{const e=readCatalog().find(x=>x.slug===q.params.slug&&x.published);if(!e)return r.status(404).json({error:"Álbum não encontrado."});r.json({...e,photos:e.photos.map(({id,preview,name})=>({id,preview,name}))})});
 app.post("/api/admin/login",(q,r)=>{const pass=process.env.ADMIN_PASSWORD;if(!pass)return r.status(503).json({error:"A senha administrativa ainda não foi configurada na hospedagem."});const a=Buffer.from(String(q.body.password||"")),b=Buffer.from(pass);if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return r.status(401).json({error:"Senha incorreta."});q.session.admin=true;r.json({ok:true})});
 app.post("/api/admin/logout",(q,r)=>q.session.destroy(()=>r.json({ok:true})));
 app.get("/api/admin/me",(q,r)=>r.json({authenticated:!!q.session?.admin,passwordConfigured:!!process.env.ADMIN_PASSWORD}));
