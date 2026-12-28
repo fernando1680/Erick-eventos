@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Álbum | Erick Eventos</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>:root{--bg:#090b10;--panel:#11151d;--muted:#9ba4b4;--text:#f7f7f5;--gold:#d8b878;--line:#252b36}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px "DM Sans",sans-serif}.wrap{width:min(1160px,calc(100% - 36px));margin:35px auto}.brand{color:var(--gold);letter-spacing:2px;font-weight:700;text-decoration:none}.back{color:var(--muted);text-decoration:none}.head{margin:35px 0}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px}.head h1{font:42px "Playfair Display",serif;margin:10px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;border:1px solid var(--line)}.empty{padding:30px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.head h1{font-size:32px}}.photo-tile{position:relative;overflow:hidden;border-radius:7px;background:#11151d;border:1px solid var(--line);user-select:none;-webkit-user-select:none;cursor:pointer;transition:border-color .2s,transform .2s}.photo-tile.selected{border:2px solid var(--gold);transform:translateY(-2px)}.photo-tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.88);-webkit-user-drag:none;user-select:none;-webkit-user-select:none}.photo-tile span{position:absolute;right:9px;bottom:9px;background:#090b10d9;color:#fff;padding:7px 10px;border-radius:4px;font-size:11px;letter-spacing:.5px}.preview-note{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);line-height:1.6}.preview-note strong{color:var(--gold)}.photo-tile{padding:0;text-align:left}.photo-tile img{pointer-events:none}.photo-tile .select-mark{position:absolute;top:9px;left:9px;width:27px;height:27px;border:1px solid #fff;border-radius:6px;background:#090b10d9;display:grid;place-items:center;color:#090b10;font-weight:700}.photo-tile.selected .select-mark{background:var(--gold);border-color:var(--gold)}.photo-tile .photo-number{position:absolute;left:9px;bottom:9px;background:#090b10d9;color:#fff;padding:7px 10px;border-radius:4px;font-size:11px}.selection-bar{position:sticky;bottom:12px;z-index:5;margin:24px 0 12px;padding:14px 16px;border:1px solid #d8b87888;border-radius:10px;background:#11151df2;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 35px #0008}.selection-bar[hidden]{display:none}.selection-bar small{display:block;color:var(--muted);margin-top:4px}.whatsapp-btn{background:#d8b878;color:#090b10;text-decoration:none;font-weight:700;padding:12px 15px;border-radius:6px;text-align:center}.photo-tile:focus-visible,.whatsapp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}@media(max-width:600px){.selection-bar{align-items:stretch;flex-direction:column}.whatsapp-btn{width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n</style></head><body><main class="wrap"><a class="brand" href="/">ERICK EVENTOS</a><p><a class="back" href="/">← Voltar aos eventos</a></p><header class="head"><div class="eyebrow">ÁLBUM DO EVENTO</div><h1 id="title">Carregando álbum...</h1><p class="muted" id="details"></p><p class="muted" id="description"></p></header><section class="grid" id="photos" aria-label="Pré-visualizações das fotografias"></section><div class="preview-note"><strong>Escolha suas favoritas</strong><br>Marque as fotos que deseja comprar. Ao continuar, o WhatsApp será aberto com a lista e os links das prévias selecionadas para conversar com o fotógrafo.</div><div id="selectionBar" class="selection-bar" hidden><div><strong id="selectionCount">0 fotos selecionadas</strong><small>Confira sua seleção antes de enviar.</small></div><a id="whatsappOrder" class="whatsapp-btn" href="#" target="_blank" rel="noopener">Enviar seleção pelo WhatsApp ↗</a></div></main><script>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Álbum | Erick Eventos</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>:root{--bg:#090b10;--panel:#11151d;--muted:#9ba4b4;--text:#f7f7f5;--gold:#d8b878;--line:#252b36}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px "DM Sans",sans-serif}.wrap{width:min(1160px,calc(100% - 36px));margin:35px auto}.brand{color:var(--gold);letter-spacing:2px;font-weight:700;text-decoration:none}.back{color:var(--muted);text-decoration:none}.head{margin:35px 0}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px}.head h1{font:42px "Playfair Display",serif;margin:10px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;border:1px solid var(--line)}.empty{padding:30px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.head h1{font-size:32px}}.photo-tile{position:relative;overflow:hidden;border-radius:7px;background:#11151d;border:1px solid var(--line);user-select:none;-webkit-user-select:none;cursor:pointer;transition:border-color .2s,transform .2s}.photo-tile.selected{border:2px solid var(--gold);transform:translateY(-2px)}.photo-tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.88);-webkit-user-drag:none;user-select:none;-webkit-user-select:none}.photo-tile span{position:absolute;right:9px;bottom:9px;background:#090b10d9;color:#fff;padding:7px 10px;border-radius:4px;font-size:11px;letter-spacing:.5px}.preview-note{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);line-height:1.6}.preview-note strong{color:var(--gold)}.photo-tile{padding:0;text-align:left}.photo-tile img{pointer-events:none}.photo-tile .select-mark{position:absolute;top:9px;left:9px;width:27px;height:27px;border:1px solid #fff;border-radius:6px;background:#090b10d9;display:grid;place-items:center;color:#090b10;font-weight:700}.photo-tile.selected .select-mark{background:var(--gold);border-color:var(--gold)}.photo-tile .photo-number{position:absolute;left:9px;bottom:9px;background:#090b10d9;color:#fff;padding:7px 10px;border-radius:4px;font-size:11px}.selection-bar{position:sticky;bottom:12px;z-index:5;margin:24px 0 12px;padding:14px 16px;border:1px solid #d8b87888;border-radius:10px;background:#11151df2;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 35px #0008}.selection-bar[hidden]{display:none}.selection-bar small{display:block;color:var(--muted);margin-top:4px}.whatsapp-btn{background:#d8b878;color:#090b10;text-decoration:none;font-weight:700;padding:12px 15px;border-radius:6px;text-align:center;border:0;cursor:pointer;font:inherit;font-weight:700}.photo-tile:focus-visible,.whatsapp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}@media(max-width:600px){.selection-bar{align-items:stretch;flex-direction:column}.whatsapp-btn{width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n</style></head><body><main class="wrap"><a class="brand" href="/">ERICK EVENTOS</a><p><a class="back" href="/">← Voltar aos eventos</a></p><header class="head"><div class="eyebrow">ÁLBUM DO EVENTO</div><h1 id="title">Carregando álbum...</h1><p class="muted" id="details"></p><p class="muted" id="description"></p></header><section class="grid" id="photos" aria-label="Pré-visualizações das fotografias"></section><div class="preview-note"><strong>Escolha suas favoritas</strong><br>Marque suas fotos favoritas. Em celulares compatíveis, você poderá compartilhar as imagens selecionadas junto com a mensagem pelo WhatsApp.</div><div id="selectionBar" class="selection-bar" hidden><div><strong id="selectionCount">0 fotos selecionadas</strong><small>Confira sua seleção antes de enviar.</small></div><button id="whatsappOrder" class="whatsapp-btn" type="button">Compartilhar fotos pelo WhatsApp ↗</button></div></main><script>
 const slug=decodeURIComponent(location.pathname.split("/").pop());
 const grid=document.getElementById("photos");
 const selected=new Map();
@@ -6,17 +6,55 @@ const selectionBar=document.getElementById("selectionBar");
 const countLabel=document.getElementById("selectionCount");
 const whatsappOrder=document.getElementById("whatsappOrder");
 const WHATSAPP_NUMBER="5598988444211";
+let currentAlbumTitle="";
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".photo-tile"))e.preventDefault()});
 function updateSelection(albumTitle){
  const items=[...selected.values()];
  countLabel.textContent=items.length+" "+(items.length===1?"foto selecionada":"fotos selecionadas");
  selectionBar.hidden=items.length===0;
- const lines=items.map((p,i)=>(i+1)+". Foto "+p.number+" — "+p.url);
- const message="Olá, Erick! Tenho interesse em comprar estas fotos do álbum \""+albumTitle+"\":\n\n"+lines.join("\n\n")+"\n\nPode me informar os valores e como faço o pagamento? Obrigado(a)!";
- whatsappOrder.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+ whatsappOrder.disabled=items.length===0;
 }
+function makeOrderMessage(albumTitle,items){
+ return "Olá, Erick! Tenho interesse em comprar "+items.length+" "+(items.length===1?"foto":"fotos")+" do álbum \""+albumTitle+"\":\n"+items.map(p=>"Foto "+p.number).join(", ")+".\n\nPode me informar os valores e como faço o pagamento? Obrigado(a)!";
+}
+whatsappOrder.addEventListener("click",async()=>{
+ const items=[...selected.values()];
+ if(!items.length)return;
+ const message=makeOrderMessage(currentAlbumTitle,items);
+ whatsappOrder.disabled=true;
+ const oldText=whatsappOrder.textContent;
+ whatsappOrder.textContent="Preparando fotos...";
+ try{
+  const files=[];
+  for(const p of items){
+   const response=await fetch(p.url,{cache:"no-store"});
+   if(!response.ok)throw new Error("Não foi possível preparar a prévia da foto "+p.number);
+   const blob=await response.blob();
+   const type=blob.type.startsWith("image/")?blob.type:"image/jpeg";
+   const ext=type==="image/png"?"png":type==="image/webp"?"webp":"jpg";
+   files.push(new File([blob],"Erick-Eventos-foto-"+String(p.number).padStart(2,"0")+"."+ext,{type}));
+  }
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
+   await navigator.share({files,title:"Fotos selecionadas — Erick Eventos",text:message});
+  }else{
+   const fallback=message+"\n\nPré-visualizações selecionadas:\n"+items.map(p=>p.url).join("\n");
+   window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(fallback),"_blank","noopener");
+   alert("Este navegador não permite anexar as imagens diretamente. Abrimos o WhatsApp com a mensagem e os links das prévias.");
+  }
+ }catch(err){
+  if(err.name!=="AbortError"){
+   const fallback=message+"\n\nPré-visualizações selecionadas:\n"+items.map(p=>p.url).join("\n");
+   window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(fallback),"_blank","noopener");
+   alert("Não foi possível anexar as imagens automaticamente. O WhatsApp será aberto com os links das prévias.");
+  }
+ }finally{
+  whatsappOrder.disabled=false;
+  whatsappOrder.textContent=oldText;
+ }
+});
 fetch("/api/events/"+encodeURIComponent(slug),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(e=>{
  document.title=e.title+" | Erick Eventos";
+ currentAlbumTitle=e.title;
  document.getElementById("title").textContent=e.title;
  document.getElementById("details").textContent=[e.category,e.date,e.location].filter(Boolean).join(" · ");
  document.getElementById("description").textContent=e.description||"";
