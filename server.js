@@ -20,5 +20,6 @@ app.post("/api/admin/events/:id/photos",requireAdmin,upload.array("photos",30),a
 app.get("/api/admin/events",requireAdmin,(_q,r)=>r.json(readCatalog()));
 app.use((err,_q,r,_n)=>{if(err instanceof multer.MulterError)return r.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Cada foto pode ter no máximo 15 MB.":"Limite de envio excedido (até 30 fotos por vez)."});if(err)return r.status(400).json({error:err.message||"Erro ao enviar arquivos."});r.status(500).json({error:"Erro interno."})});
 app.get("/admin",(q,r)=>r.sendFile(path.join(__dirname,"public","admin.html")));
+app.get("/galeria/:slug",(_q,r)=>r.sendFile(path.join(__dirname,"public","gallery.html")));
 app.get("*",(_q,r)=>r.sendFile(path.join(__dirname,"public","index.html")));
 app.listen(PORT,"0.0.0.0",()=>console.log("Erick Eventos rodando na porta "+PORT));
